@@ -45,9 +45,8 @@ bool isLocalMaximum(int paddedRegions[ETA_SIZE + 2*MAX_RADIUS][PHI_SIZE + 2*MAX_
 void calculateRadiusAndEnergy(int paddedRegions[ETA_SIZE + 2*MAX_RADIUS][PHI_SIZE + 2*MAX_RADIUS], int iEta, int iPhi, int* radius, int* energy) {
     // Determine size by ensuring that each ring  is less than or equal to the previous ring
 
+    int totEnergy = paddedRegions[iEta][iPhi];
     for (int testRad = 1; testRad <= 3; testRad++) {
-        int totEnergy = paddedRegions[iEta][iPhi];
-
         for (int deltaEta = -testRad; deltaEta <= testRad; deltaEta++) {
             int edgeEta = iEta + deltaEta;
             int topEdgePhi = iPhi + testRad;
@@ -60,9 +59,8 @@ void calculateRadiusAndEnergy(int paddedRegions[ETA_SIZE + 2*MAX_RADIUS][PHI_SIZ
                 ) {
                     return;
                 }
-
-                totEnergy += paddedRegions[edgeEta][topEdgePhi] + paddedRegions[edgeEta][botEdgePhi];
             }
+            totEnergy += paddedRegions[edgeEta][topEdgePhi] + paddedRegions[edgeEta][botEdgePhi];
         }
 
         for (int deltaPhi = -testRad; deltaPhi <= testRad; deltaPhi++) {
@@ -77,9 +75,13 @@ void calculateRadiusAndEnergy(int paddedRegions[ETA_SIZE + 2*MAX_RADIUS][PHI_SIZ
                 ) {
                     return;
                 }
-
-                totEnergy += paddedRegions[topEdgeEta][edgePhi] + paddedRegions[botEdgeEta][edgePhi];
             }
+        }
+        for (int deltaPhi = -testRad + 1; deltaPhi <= testRad - 1; deltaPhi++) {
+            int edgePhi = iPhi + deltaPhi;
+            int topEdgeEta = iEta + testRad;
+            int botEdgeEta = iEta - testRad;
+            totEnergy += paddedRegions[topEdgeEta][edgePhi] + paddedRegions[botEdgeEta][edgePhi];
         }
 
         // If it reaches this point, then ring is valid

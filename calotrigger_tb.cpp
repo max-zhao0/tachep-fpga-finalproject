@@ -1,4 +1,4 @@
-#define NORMAL_COMPILER
+// #define NORMAL_COMPILER
 
 #include <iostream>
 

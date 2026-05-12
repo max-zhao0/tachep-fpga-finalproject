@@ -46,6 +46,8 @@ void calculateRadiusAndEnergy(int paddedRegions[ETA_SIZE + 2*MAX_RADIUS][PHI_SIZ
     // Determine size by ensuring that each ring  is less than or equal to the previous ring
 
     int totEnergy = paddedRegions[iEta][iPhi];
+    bool valid = true;
+
     for (int testRad = 1; testRad <= 3; testRad++) {
         for (int deltaEta = -testRad; deltaEta <= testRad; deltaEta++) {
             int edgeEta = iEta + deltaEta;
@@ -57,10 +59,13 @@ void calculateRadiusAndEnergy(int paddedRegions[ETA_SIZE + 2*MAX_RADIUS][PHI_SIZ
                     (paddedRegions[edgeEta][topEdgePhi] < paddedRegions[edgeEta + edge][topEdgePhi + 1]) ||
                     (paddedRegions[edgeEta][botEdgePhi] < paddedRegions[edgeEta + edge][botEdgePhi - 1])
                 ) {
-                    return;
+                    // return;
+                	valid = false;
                 }
             }
-            totEnergy += paddedRegions[edgeEta][topEdgePhi] + paddedRegions[edgeEta][botEdgePhi];
+            if (valid) {
+            	totEnergy += paddedRegions[edgeEta][topEdgePhi] + paddedRegions[edgeEta][botEdgePhi];
+            }
         }
 
         for (int deltaPhi = -testRad; deltaPhi <= testRad; deltaPhi++) {
@@ -73,20 +78,25 @@ void calculateRadiusAndEnergy(int paddedRegions[ETA_SIZE + 2*MAX_RADIUS][PHI_SIZ
                     (paddedRegions[topEdgeEta][edgePhi] < paddedRegions[topEdgeEta + 1][edgePhi + edge]) ||
                     (paddedRegions[botEdgeEta][edgePhi] < paddedRegions[botEdgeEta - 1][edgePhi + edge])
                 ) {
-                    return;
+                    // return;
+                	valid = false;
                 }
             }
         }
-        for (int deltaPhi = -testRad + 1; deltaPhi <= testRad - 1; deltaPhi++) {
-            int edgePhi = iPhi + deltaPhi;
-            int topEdgeEta = iEta + testRad;
-            int botEdgeEta = iEta - testRad;
-            totEnergy += paddedRegions[topEdgeEta][edgePhi] + paddedRegions[botEdgeEta][edgePhi];
+        if (valid) {
+			for (int deltaPhi = -testRad + 1; deltaPhi <= testRad - 1; deltaPhi++) {
+				int edgePhi = iPhi + deltaPhi;
+				int topEdgeEta = iEta + testRad;
+				int botEdgeEta = iEta - testRad;
+				totEnergy += paddedRegions[topEdgeEta][edgePhi] + paddedRegions[botEdgeEta][edgePhi];
+			}
         }
 
         // If it reaches this point, then ring is valid
-        *radius = testRad;
-        *energy = totEnergy;
+        if (valid) {
+        	*radius = testRad;
+        	*energy = totEnergy;
+        }
     }
 }
 
